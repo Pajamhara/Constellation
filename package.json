@@ -2,6 +2,7 @@
   "name": "tableau-de-bord",
   "private": true,
   "version": "0.1.0",
+  "author": "Pajamhara",
   "type": "module",
   "scripts": {
     "dev": "vite",
