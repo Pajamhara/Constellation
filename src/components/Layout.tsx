@@ -3,6 +3,8 @@ import { NavLink, Outlet } from "react-router-dom";
 import AccountBar from "./AccountBar";
 import Backup from "./Backup";
 import Welcome from "./Welcome";
+import { AppVersion } from "./AppVersion";
+import { isDesktop } from "../config";
 
 const NAV = [
   { to: "/", label: "Accueil", icon: "🏠", end: true },
@@ -33,7 +35,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen md:grid md:grid-cols-[220px_1fr]">
-      <aside className="border-b border-line bg-surface px-3 py-3 md:sticky md:top-0 md:h-screen md:border-b-0 md:border-r md:py-6 dark:border-night-line dark:bg-night-surface">
+      <aside className="border-b border-line bg-surface px-3 py-3 md:sticky md:top-0 md:flex md:h-screen md:flex-col md:border-b-0 md:border-r md:py-6 dark:border-night-line dark:bg-night-surface">
         <div className="mb-2 hidden items-center gap-2 px-3 text-sm font-semibold md:flex">
           <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true">
             <rect x=".75" y=".75" width="98.5" height="98.5" rx="22" fill="#14202e" stroke="#7fb0e0" strokeOpacity=".3" strokeWidth="1.5" />
@@ -50,6 +52,7 @@ export default function Layout() {
           ))}
         </nav>
         <div className="mt-4 hidden md:block">{toggle}<Backup /></div>
+        {isDesktop && <AppVersion className="mt-auto hidden px-3 pt-4 text-xs text-muted md:block dark:text-night-muted" />}
       </aside>
       <main className="mx-auto w-full max-w-4xl px-4 py-6 md:px-8 md:pb-10 md:pt-16">
         <AccountBar />
