@@ -1,5 +1,5 @@
 declare global {
-  interface Window { APP_CONFIG?: { supabaseUrl?: string; supabaseAnonKey?: string; siteUrl?: string; resetByCode?: boolean }; __TAURI_INTERNALS__?: unknown }
+  interface Window { APP_CONFIG?: { supabaseUrl?: string; supabaseAnonKey?: string; siteUrl?: string; resetByCode?: boolean; githubRepo?: string }; __TAURI_INTERNALS__?: unknown }
 }
 const c = window.APP_CONFIG ?? {};
 
@@ -15,3 +15,6 @@ export const redirectBase = () => (isDesktop && SITE_URL ? SITE_URL : location.o
 
 /** À activer (resetByCode: true) seulement si le modèle d'e-mail « Reset Password » contient {{ .Token }} (SMTP personnalisé). */
 export const RESET_BY_CODE = Boolean(c.resetByCode);
+
+/** Dépôt GitHub (propriétaire/nom) où sont publiées les releases, pour la vérification de mise à jour. */
+export const GITHUB_REPO = (c.githubRepo || "pajamhara/Constellation").trim();
