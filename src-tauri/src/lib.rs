@@ -14,6 +14,30 @@ fn show_main(app: &AppHandle) {
     }
 }
 
+/// Version de l'application (celle du numéro de la release, voir le workflow de construction).
+#[tauri::command]
+fn app_version(app: AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
+/// Ouvre une adresse GitHub dans le navigateur par défaut (téléchargement d'une mise à jour).
+/// Seules les adresses https://github.com/ sont acceptées.
+#[tauri::command]
+fn open_url(url: String) -> Result<(), String> {
+    if !url.starts_with("https://github.com/") {
+        return Err("adresse refusée".into());
+    }
+    #[cfg(target_os = "windows")]
+    let result = std::process::Command::new("rundll32")
+        .args(["url.dll,FileProtocolHandler", url.as_str()])
+        .spawn();
+    #[cfg(target_os = "macos")]
+    let result = std::process::Command::new("open").arg(&url).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let result = std::process::Command::new("xdg-open").arg(&url).spawn();
+    result.map(|_| ()).map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -26,9 +50,12 @@ pub fn run() {
             MacosLauncher::LaunchAgent,
             Some(vec!["--minimized"]),
         ))
+        .invoke_handler(tauri::generate_handler![app_version, open_url])
         .setup(|app| {
-            if std::env::args().any(|a| a == "--minimized") {
-                if let Some(window) = app.get_webview_window("main") {
+            if let Some(window) = app.get_webview_window("main") {
+                // La version apparaît en haut à gauche, dans la barre de titre.
+                let _ = window.set_title(&format!("Constellation v{}", app.package_info().version));
+                if std::env::args().any(|a| a == "--minimized") {
                     let _ = window.hide();
                 }
             }
@@ -50,7 +77,7 @@ pub fn run() {
                 .icon(app.default_window_icon().unwrap().clone())
                 .tooltip("Constellation")
                 .menu(&menu)
-                .menu_on_left_click(false) // clic gauche = ouvrir ; clic droit = menu
+                .show_menu_on_left_click(false) // clic gauche = ouvrir ; clic droit = menu
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "open" => show_main(app),
                     "autostart" => {
