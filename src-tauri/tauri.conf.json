@@ -39,6 +39,9 @@
       "nsis": {
         "installerIcon": "icons/icon.ico"
       }
-    }
+    },
+    "publisher": "Pajamhara",
+    "copyright": "© Pajamhara",
+    "shortDescription": "Tableau de bord personnel"
   }
 }

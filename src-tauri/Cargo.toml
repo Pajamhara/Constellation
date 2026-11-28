@@ -2,6 +2,7 @@
 name = "tableau-de-bord"
 version = "0.1.0"
 description = "Tableau de bord personnel"
+authors = ["Pajamhara"]
 edition = "2021"
 
 [lib]
