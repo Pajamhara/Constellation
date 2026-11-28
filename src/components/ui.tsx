@@ -7,6 +7,15 @@ export const input =
 export const btn =
   "rounded-md bg-accent px-3 py-2 text-sm font-medium text-white hover:opacity-90 dark:bg-night-accent dark:text-night";
 
+/* ---- Menu latéral : mêmes espacements et même effet de survol qu'Astra ---- */
+const sideHover = "hover:bg-ink/5 hover:text-ink dark:hover:bg-white/5 dark:hover:text-slate-100";
+/** Lien principal (Accueil, Calendrier…) : 9px / 12px, gras, coins arrondis de 8px. */
+export const sideLink = "flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-[9px] text-left text-sm font-semibold transition-colors md:w-full";
+export const sideLinkIdle = `text-muted dark:text-night-muted ${sideHover}`;
+export const sideLinkActive = "bg-accent/10 text-accent dark:bg-night-accent/15 dark:text-night-accent";
+/** Actions du bas (Mode clair, Sauvegarder, Restaurer) : 6px / 12px, graisse normale. */
+export const sideLinkPlain = `flex w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-left text-sm font-medium text-muted transition-colors dark:text-night-muted ${sideHover}`;
+
 export function PageHeader({ title, save, children }: { title: string; save?: SaveState; children?: ReactNode }) {
   return (
     <header className="mb-6 flex items-center justify-between gap-4">

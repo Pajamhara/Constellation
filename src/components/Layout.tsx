@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import AccountBar from "./AccountBar";
 import Backup from "./Backup";
+import ImportBanner from "./ImportBanner";
 import Welcome from "./Welcome";
 import { AppVersion } from "./AppVersion";
+import { sideLink, sideLinkActive, sideLinkIdle, sideLinkPlain } from "./ui";
 import { isDesktop } from "../config";
 
 const NAV = [
@@ -20,23 +21,19 @@ export default function Layout() {
     try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch { /* préférence non critique */ }
   }, [dark]);
 
-  const link = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-      isActive
-        ? "bg-accent/10 text-accent dark:bg-night-accent/15 dark:text-night-accent"
-        : "text-muted hover:text-ink dark:text-night-muted dark:hover:text-slate-100"
-    }`;
+  const link = ({ isActive }: { isActive: boolean }) => `${sideLink} ${isActive ? sideLinkActive : sideLinkIdle}`;
 
   const toggle = (
-    <button onClick={() => setDark((d) => !d)} className="rounded-md px-3 py-2 text-left text-sm text-muted hover:text-ink dark:text-night-muted dark:hover:text-slate-100">
+    <button onClick={() => setDark((d) => !d)} className={sideLinkPlain}>
       {dark ? "☀️ Mode clair" : "🌙 Mode sombre"}
     </button>
   );
 
   return (
     <div className="min-h-screen md:grid md:grid-cols-[220px_1fr]">
-      <aside className="border-b border-line bg-surface px-3 py-3 md:sticky md:top-0 md:flex md:h-screen md:flex-col md:border-b-0 md:border-r md:py-6 dark:border-night-line dark:bg-night-surface">
-        <div className="mb-2 hidden items-center gap-2 px-3 text-sm font-semibold md:flex">
+      <aside className="border-b border-line bg-surface px-3 py-3 md:sticky md:top-0 md:flex md:h-screen md:flex-col md:border-b-0 md:border-r md:px-2.5 md:py-3.5 dark:border-night-line dark:bg-night-surface">
+        {/* Logo : même espace en haut et même taille que dans Astra */}
+        <div className="hidden items-center gap-2.5 px-2.5 pb-4 pt-1 text-[15px] font-semibold md:flex">
           <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true">
             <rect x=".75" y=".75" width="98.5" height="98.5" rx="22" fill="#14202e" stroke="#7fb0e0" strokeOpacity=".3" strokeWidth="1.5" />
             <path d="M24 68 40 40 58 56 76 28M58 56 72 76" fill="none" stroke="#7fb0e0" strokeOpacity=".7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
@@ -44,21 +41,25 @@ export default function Layout() {
           </svg>
           Constellation
         </div>
-        <nav className="flex gap-1 overflow-x-auto pr-12 md:flex-col md:pr-0" aria-label="Navigation principale">
+        <nav className="flex gap-0.5 overflow-x-auto md:flex-col md:overflow-visible" aria-label="Navigation principale">
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} className={link}>
-              <span aria-hidden>{n.icon}</span>{n.label}
+              {n.icon} {n.label}
             </NavLink>
           ))}
         </nav>
-        <div className="mt-4 hidden md:block">{toggle}<Backup /></div>
-        {isDesktop && <AppVersion className="mt-auto hidden px-3 pt-4 text-xs text-muted md:block dark:text-night-muted" />}
+        {/* Bas du menu : Mode clair, Sauvegarder, Restaurer, puis la version */}
+        <div className="mt-auto hidden flex-col gap-0.5 pt-3 md:flex">
+          {toggle}
+          <Backup />
+          {isDesktop && <AppVersion className="mt-2.5 px-3 py-1.5 text-xs text-muted dark:text-night-muted" />}
+        </div>
       </aside>
       <main className="mx-auto w-full max-w-4xl px-4 py-6 md:px-8 md:pb-10 md:pt-16">
-        <AccountBar />
+        <ImportBanner />
         <Welcome />
         <Outlet />
-        <div className="mt-10 md:hidden">{toggle}<Backup /></div>
+        <div className="mt-10 flex flex-col gap-0.5 md:hidden">{toggle}<Backup /></div>
       </main>
     </div>
   );
