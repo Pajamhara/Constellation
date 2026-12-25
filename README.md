@@ -39,3 +39,23 @@ Par défaut, l'utilisateur reçoit le lien « Reset Password » du modèle Supab
 **Site URL** = adresse publique du site ; **Redirect URLs** = la même adresse avec `**` à la fin.
 Option « code à 6 chiffres » : après avoir branché un SMTP personnalisé et ajouté `{{ .Token }}` au modèle, mettre
 `resetByCode: true` dans `window.APP_CONFIG`.
+
+## Mise à jour automatique (application de bureau)
+
+Constellation vérifie les mises à jour 3 secondes après son démarrage, et à chaque clic sur « Constellation v… » en bas de la barre latérale. Quand une version plus récente est publiée sur GitHub, une fenêtre aux couleurs de l'application affiche les versions et les nouveautés, télécharge la mise à jour avec une barre de progression, l'installe puis redémarre l'application. Les données ne sont pas touchées. La mise à jour est **signée** : l'application refuse tout fichier qui n'a pas été signé avec ta clé.
+
+### À faire une seule fois (clé de signature)
+
+1. La clé **publique** est déjà dans `src-tauri/tauri.conf.json` (`plugins.updater.pubkey`).
+2. Sur GitHub : *Settings → Secrets and variables → Actions → New repository secret*, ajoute :
+   - `TAURI_SIGNING_PRIVATE_KEY` : le **contenu** du fichier `constellation-updater.key` (livré à part, hors de l'archive du projet) ;
+   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` : laisse la valeur vide (la clé n'a pas de mot de passe).
+3. Garde ce fichier précieusement : **sans lui, plus aucune mise à jour ne peut être signée**. Ne le mets jamais dans le dépôt.
+
+Pour utiliser ta propre clé à la place : `npx tauri signer generate -w constellation-updater.key`, puis remplace `pubkey` dans `tauri.conf.json` par le contenu du fichier `.pub` et mets la nouvelle clé privée dans le secret GitHub.
+
+### Publier une version
+
+Comme avant : crée une étiquette `v0.2.0` ; le workflow construit les installateurs, les signe et publie la release (plus en brouillon, sinon les applications installées ne la verraient pas) avec le fichier `latest.json` que lit la mise à jour automatique. Les **notes de version** (description de la release) s'affichent dans la fenêtre : tu peux les modifier sur GitHub après la publication.
+
+La première version qui contient cette fonction doit être installée **à la main** (les versions plus anciennes ne savent pas se mettre à jour toutes seules) ; les suivantes se mettent à jour seules. Sur macOS, l'application n'étant pas signée par Apple, le système peut demander une validation lors de la première ouverture.
