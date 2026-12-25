@@ -39,9 +39,14 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Clé qui signe les mises à jour (voir le README) : sans elle, la construction échoue volontairement
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "Constellation ${{ github.ref_name }}"
-          releaseBody: "Installateurs Windows, macOS et Linux (voir les fichiers ci-dessous)."
-          releaseDraft: true
+          releaseBody: ""
+          # La release doit être publiée (pas en brouillon) pour que les applications installées la voient
+          releaseDraft: false
+          includeUpdaterJson: true   # fichier latest.json lu par la mise à jour automatique
           args: ${{ matrix.args }}
