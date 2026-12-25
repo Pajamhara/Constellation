@@ -50,6 +50,9 @@ pub fn run() {
             MacosLauncher::LaunchAgent,
             Some(vec!["--minimized"]),
         ))
+        // Mise à jour automatique : vérification, téléchargement signé et installation depuis les releases GitHub.
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .invoke_handler(tauri::generate_handler![app_version, open_url])
         .setup(|app| {
             if let Some(window) = app.get_webview_window("main") {

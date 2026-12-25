@@ -42,6 +42,18 @@
     },
     "publisher": "Pajamhara",
     "copyright": "© Pajamhara",
-    "shortDescription": "Tableau de bord personnel"
+    "shortDescription": "Tableau de bord personnel",
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgxMDVERDQ4M0I3RDEyMjAKUldRZ0VuMDdTTjBGZ1dQYlE2MEdPRVpkWFlLdWQyRTJqSXRRTDd4cDJBZnhXTHdhVzJ0VDZDTloK",
+      "endpoints": [
+        "https://github.com/pajamhara/Constellation/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }
