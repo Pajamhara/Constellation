@@ -39,3 +39,21 @@ Par défaut, l'utilisateur reçoit le lien « Reset Password » du modèle Supab
 **Site URL** = adresse publique du site ; **Redirect URLs** = la même adresse avec `**` à la fin.
 Option « code à 6 chiffres » : après avoir branché un SMTP personnalisé et ajouté `{{ .Token }}` au modèle, mettre
 `resetByCode: true` dans `window.APP_CONFIG`.
+
+## Rappels d'évènements (application de bureau)
+
+Pour chaque évènement **avec une heure de début**, Constellation envoie une notification :
+
+- **15 minutes avant** le début (« Dans 15 minutes · 14:30–15:30 ») ;
+- **au moment du début** (« Maintenant · 14:30–15:30 »).
+
+Quand la fenêtre n'est pas au premier plan, une **pastille rouge avec le nombre de rappels non vus** apparaît sur l'icône de l'application dans la barre des tâches, comme sur Discord ou WhatsApp ; elle disparaît dès que tu reviens dans l'application. Sous macOS et Linux, c'est le compteur natif de l'icône qui est utilisé.
+
+À savoir :
+
+- Les évènements « toute la journée » (sans heure) n'ont pas de rappel. Un évènement sur plusieurs jours est rappelé le premier jour seulement.
+- Les séries tiennent compte des dates supprimées ou modifiées (nouvelle heure, date déplacée).
+- Si l'application est ouverte en retard, le rappel « avant » est encore envoyé tant que l'évènement n'a pas commencé, et le rappel « maintenant » jusqu'à 10 minutes après le début. Chaque rappel n'est envoyé qu'une seule fois, même après un redémarrage ; si tu changes l'heure d'un évènement, ses rappels sont renvoyés.
+- Constellation doit tourner pour envoyer les rappels : fermer la fenêtre la réduit dans la zone de notification (elle continue de tourner), et « Lancer au démarrage » du menu de l'icône la relance à l'ouverture de session.
+- L'interrupteur **🔔 Rappels** de la page Calendrier les active ou les désactive.
+- Sous Windows, l'application installée affiche les notifications sous le nom « Constellation » ; en mode développement (`tauri dev`), Windows les attribue à PowerShell, ce qui est normal.
