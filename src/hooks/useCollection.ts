@@ -19,7 +19,7 @@ export function useCollection<T extends Entity>(name: StoreName) {
   }, [name]);
 
   const guard = useCallback(async (fn: () => Promise<void>): Promise<boolean> => {
-    try { await fn(); setSave({ kind: "saved" }); return true; }
+    try { await fn(); setSave({ kind: "saved" }); if (name === "events") dispatchEvent(new Event("constellation:data-changed")); return true; }
     catch (e) { setSave({ kind: "error", message: (e as Error).message }); return false; }
   }, []);
 

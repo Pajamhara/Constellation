@@ -1,3 +1,4 @@
+import { RemindersToggle } from "../components/EventReminders";
 import { useMemo, useState } from "react";
 import { ask } from "../components/Confirm";
 import { EmptyState, Modal, PageHeader, btn, card, input, label } from "../components/ui";
@@ -53,6 +54,7 @@ export default function Calendar() {
   return (
     <>
       <PageHeader title="Calendrier" save={save}>
+        <RemindersToggle />
         <button className={btn} onClick={() => setEditing({ date: today })}>Nouvel événement</button>
       </PageHeader>
 

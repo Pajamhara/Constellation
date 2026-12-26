@@ -50,6 +50,8 @@ pub fn run() {
             MacosLauncher::LaunchAgent,
             Some(vec!["--minimized"]),
         ))
+        // Notifications système (rappels d'évènements).
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![app_version, open_url])
         .setup(|app| {
             if let Some(window) = app.get_webview_window("main") {

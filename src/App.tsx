@@ -1,5 +1,6 @@
 import { HashRouter, Route, Routes } from "react-router-dom";
 import AuthGate from "./components/AuthGate";
+import EventReminders from "./components/EventReminders";
 import Layout from "./components/Layout";
 import Calendar from "./pages/Calendar";
 import Dashboard from "./pages/Dashboard";
@@ -11,6 +12,7 @@ import Projects from "./pages/Projects";
 export default function App() {
   return (
     <AuthGate>
+    <EventReminders />
     <HashRouter>
       <Routes>
         <Route element={<Layout />}>
