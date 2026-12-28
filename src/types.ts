@@ -10,6 +10,7 @@ interface Base {
 /** Répétition hebdomadaire. weekdays : 0 = lundi … 6 = dimanche. */
 export interface Recurrence {
   weekdays: number[]; intervalWeeks: 1 | 2; until?: string;
+  monthly?: boolean;
   skip?: string[];                      // dates supprimées individuellement
   overrides?: Record<string, Override>; // dates modifiées individuellement (clé = date d'origine)
 }
