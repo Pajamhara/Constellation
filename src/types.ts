@@ -7,10 +7,10 @@ interface Base {
   ownerId: string;   // "local" aujourd'hui ; utilisateur authentifié plus tard
 }
  
-/** Répétition hebdomadaire. weekdays : 0 = lundi … 6 = dimanche. */
+/** Répétition hebdomadaire (weekdays : 0 = lundi … 6 = dimanche) ou mensuelle (monthly : même jour du mois que la date de départ). */
 export interface Recurrence {
   weekdays: number[]; intervalWeeks: 1 | 2; until?: string;
-  monthly?: boolean;
+  monthly?: boolean;                    // « tous les mois » : weekdays est alors vide
   skip?: string[];                      // dates supprimées individuellement
   overrides?: Record<string, Override>; // dates modifiées individuellement (clé = date d'origine)
 }
