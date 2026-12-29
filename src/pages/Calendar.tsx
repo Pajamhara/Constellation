@@ -27,7 +27,7 @@ export default function Calendar() {
   const duplicate = async (ev: CalendarEvent) => {
     const { id: _i, createdAt: _c, updatedAt: _u, ownerId: _o, ...rest } = ev;
     const r = rest.recurrence;
-    const recurrence = r ? { weekdays: r.weekdays, intervalWeeks: r.intervalWeeks, until: r.until } : undefined;
+    const recurrence = r ? { weekdays: r.weekdays, intervalWeeks: r.intervalWeeks, until: r.until, monthly: r.monthly } : undefined;
     const copy = await add({ ...rest, recurrence, title: `${ev.title} (copie)` });
     if (copy) setEditing({ event: copy, date: copy.date });
   };
@@ -186,7 +186,7 @@ function EventModal({ event, date, occurrence, onSave, onDelete, onRestore, onDu
   const [endDay, setEndDay] = useState(event?.endDate ?? "");
   const [repeat, setRepeat] = useState(!occurrence && Boolean(event?.recurrence));
   const [wd, setWd] = useState<number[]>(event?.recurrence?.weekdays ?? []);
-  const [every, setEvery] = useState<1 | 2>(event?.recurrence?.intervalWeeks ?? 1);
+  const [every, setEvery] = useState<1 | 2 | "month">(event?.recurrence?.monthly ? "month" : event?.recurrence?.intervalWeeks ?? 1);
   const [until, setUntil] = useState(event?.recurrence?.until ?? "");
   const [err, setErr] = useState("");
 
@@ -197,9 +197,13 @@ function EventModal({ event, date, occurrence, onSave, onDelete, onRestore, onDu
     const multi = !repeat && !occurrence && endDay > day; // sur plusieurs jours
     if (endDay && !repeat && !occurrence && endDay < day) return setErr("La date de fin précède la date de début.");
     if (start && end && end < start && !multi) return setErr("L'heure de fin précède l'heure de début.");
-    if (repeat && wd.length === 0) return setErr("Choisissez au moins un jour de répétition.");
+    if (repeat && every !== "month" && wd.length === 0) return setErr("Choisissez au moins un jour de répétition.");
     if (repeat && until && until < day) return setErr("La fin de la répétition précède la date de l'événement.");
-    const recurrence = repeat ? { weekdays: [...wd].sort(), intervalWeeks: every, until: until || undefined } : undefined;
+    const recurrence = repeat
+      ? every === "month"
+        ? { weekdays: [], intervalWeeks: 1 as const, monthly: true, until: until || undefined }
+        : { weekdays: [...wd].sort(), intervalWeeks: every, until: until || undefined }
+      : undefined;
     const ok = await onSave(occurrence
       ? { title: title.trim(), date: day, startTime: start, endTime: end, description: desc.trim(), color } // "" = valeur effacée pour cette date
       : { title: title.trim(), date: day, endDate: multi ? endDay : undefined, startTime: start || undefined, endTime: end || undefined, description: desc.trim() || undefined, color, recurrence });
@@ -237,16 +241,20 @@ function EventModal({ event, date, occurrence, onSave, onDelete, onRestore, onDu
           </label>
           {repeat && (
             <>
+              {every === "month" ? (
+                <p className="text-xs text-muted dark:text-night-muted">Le {Number(day.slice(8)) || "…"} de chaque mois{Number(day.slice(8)) > 28 ? " (ou le dernier jour des mois plus courts)" : ""}.</p>
+              ) : (
               <div className="flex gap-1" role="group" aria-label="Jours de répétition">
                 {["L", "M", "M", "J", "V", "S", "D"].map((l, i) => (
                   <button type="button" key={i} aria-pressed={wd.includes(i)} aria-label={WD_LONG[i]} onClick={() => setWd((w) => (w.includes(i) ? w.filter((x) => x !== i) : [...w, i]))}
                     className={`h-8 w-8 rounded-md border text-sm ${wd.includes(i) ? "border-accent bg-accent text-white dark:border-night-accent dark:bg-night-accent dark:text-night" : "border-line dark:border-night-line"}`}>{l}</button>
                 ))}
               </div>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <div><label className={label} htmlFor="ev-r">Fréquence</label>
-                  <select id="ev-r" className={input} value={every} onChange={(e) => setEvery(Number(e.target.value) as 1 | 2)}>
-                    <option value={1}>Chaque semaine</option><option value={2}>Toutes les 2 semaines</option>
+                  <select id="ev-r" className={input} value={every} onChange={(e) => setEvery(e.target.value === "month" ? "month" : (Number(e.target.value) as 1 | 2))}>
+                    <option value={1}>Chaque semaine</option><option value={2}>Toutes les 2 semaines</option><option value="month">Tous les mois</option>
                   </select></div>
                 <div><label className={label} htmlFor="ev-u">Jusqu'au (facultatif)</label><input id="ev-u" type="date" className={input} value={until} onChange={(e) => setUntil(e.target.value)} /></div>
               </div>
