@@ -21,6 +21,10 @@ function inSeries(e: CalendarEvent, day: string): boolean {
   if (!r) return day === e.date;
   if (day < e.date || (r.until && day > r.until)) return false;
   if (day === e.date) return true; // le jour de départ compte toujours
+  if (r.monthly) { // même jour du mois que le départ ; si le mois est plus court (31 → 28/29/30), le dernier jour du mois
+    const start = Number(e.date.slice(8)), [y, m, d] = day.split("-").map(Number);
+    return d === Math.min(start, new Date(y, m, 0).getDate());
+  }
   if (!r.weekdays.includes(weekdayMon(day))) return false;
   return (weekIndex(day) - weekIndex(e.date)) % r.intervalWeeks === 0;
 }
@@ -66,7 +70,7 @@ export function upcomingOccurrences(events: CalendarEvent[], from: string, limit
 export const hoursOf = (e: CalendarEvent) => (e.endDate && e.endDate !== e.date ? "" : e.startTime ? e.startTime + (e.endTime ? `–${e.endTime}` : "") : "");
  
 export const repeatLabel = (r: Recurrence) =>
-  `${r.intervalWeeks === 2 ? "toutes les 2 semaines" : "chaque semaine"} (${r.weekdays.map((i) => WD_SHORT[i]).join(" ")})`;
+  r.monthly ? "chaque mois" : `${r.intervalWeeks === 2 ? "toutes les 2 semaines" : "chaque semaine"} (${r.weekdays.map((i) => WD_SHORT[i]).join(" ")})`;
  
 /** « lun. 12 octobre » ou, pour un événement sur plusieurs jours, « lun. 12 octobre → mer. 14 octobre ». */
 export const dateLabel = (e: CalendarEvent, date: string) =>
